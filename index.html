@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyecto Didáctico de Extensión - Plan Semestral</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            /* Degradados llamativos para cada bloque temático */
+            --gradient-fase1: linear-gradient(135deg, #ff007f 0%, #ff7f00 100%);
+            --gradient-fase2: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+            --gradient-fase3: linear-gradient(135deg, #38ef7d 0%, #11998e 100%);
+            --gradient-fase4: linear-gradient(135deg, #b224ef 0%, #7579ff 100%);
+            --gradient-extra: linear-gradient(135deg, #f12711 0%, #f5af19 100%);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            max-width: 900px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00f2fe, #ff007f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 90%;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            padding-bottom: 60px;
+        }
+
+        .fase-card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.3s ease;
+        }
+
+        .fase-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .fase-badge {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            color: #00f2fe;
+        }
+
+        .fase-card h2 {
+            font-size: 1.4rem;
+            margin: 0 0 10px 0;
+        }
+
+        .fase-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        /* Estilo base para los botones dinámicos */
+        .btn-tema {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 20px;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .btn-tema:hover {
+            filter: brightness(1.2);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            transform: scale(1.02);
+        }
+
+        /* Colores asignados por clase de degradado */
+        .btn-f1 { background: var(--gradient-fase1); }
+        .btn-f2 { background: var(--gradient-fase2); }
+        .btn-f3 { background: var(--gradient-fase3); }
+        .btn-f4 { background: var(--gradient-fase4); }
+        .btn-extra { background: var(--gradient-extra); }
+
+        /* Estilos para el modal interactivo */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            padding: 35px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 85%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            animation: slideUp 0.3s ease;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .close-btn:hover {
+            color: var(--text-main);
+        }
+
+        .modal-content h3 {
+            margin-top: 0;
+            font-size: 1.8rem;
+            color: #00f2fe;
+        }
+
+        .modal-content ul {
+            padding-left: 20px;
+            line-height: 1.8;
+        }
+
+        /* Animaciones */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        @media (max-width: 768px) {
+            header h1 { font-size: 2rem; }
+            .container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Proyecto Didáctico de Extensión</h1>
+        <p>Unidad Curricular Teórico-Práctica (7.° Semestre). Formación de futuros docentes de Informática como talleristas de Pensamiento Computacional, Scratch y Micro:bit en centros de Educación Básica Integrada.</p>
+    </header>
+
+    <main class="container">
+        
+        <div class="fase-card">
+            <div>
+                <div class="fase-badge">Fase 1 • Marzo</div>
+                <h2>Fundamentación Teórica y Diseño Didáctico</h2>
+                <p>Apropiación de conceptos estructurantes como abstracción, descomposición, patrones y algoritmos, junto al análisis de Scratch y la inserción didáctica de Micro:bit.</p>
+            </div>
+            <button class="btn-tema btn-f1" onclick="openModal('fase1')">
+                <i class="fa-solid fa-brain"></i> Ver Cronograma y Contenidos
+            </button>
+        </div>
+
+        <div class="fase-card">
+            <div>
+                <div class="fase-badge">Fase 2 • Abril</div>
+                <h2>Coordinación, Co-diseño y Pilotaje</h2>
+                <p>Vinculación horizontal con las escuelas de la órbita de la ANEP, análisis de contextos particulares, micro-enseñanza entre pares y diseño de rúbricas.</p>
+            </div>
+            <button class="btn-tema btn-f2" onclick="openModal('fase2')">
+                <i class="fa-solid fa-users-gear"></i> Ver Cronograma y Contenidos
+            </button>
+        </div>
+
+        <div class="fase-card">
+            <div>
+                <div class="fase-badge">Fase 3 • Mayo</div>
+                <h2>Práctica de Extensión e Inmersión</h2>
+                <p>Ejecución real de talleres presenciales en territorio escolar. Desarrollo de contenidos procedimentales y actitudinales mediante metodologías activas.</p>
+            </div>
+            <button class="btn-tema btn-f3" onclick="openModal('fase3')">
+                <i class="fa-solid fa-school"></i> Ver Cronograma y Contenidos
+            </button>
+        </div>
+
+        <div class="fase-card">
+            <div>
+                <div class="fase-badge">Fase 4 • Junio</div>
+                <h2>Evaluación, Sistematización y Cierre</h2>
+                <p>Análisis de evidencias recogidas en el aula, talleres de coevaluación y autoevaluación guiada, resiliencia profesional y entrega del portafolio final.</p>
+            </div>
+            <button class="btn-tema btn-f4" onclick="openModal('fase4')">
+                <i class="fa-solid fa-square-poll-vertical"></i> Ver Cronograma y Contenidos
+            </button>
+        </div>
+
+        <div class="fase-card" style="grid-column: 1 / -1;">
+            <div>
+                <div class="fase-badge" style="color: #f5af19;">Perfil de Egreso</div>
+                <h2>Competencias Clave a Desarrollar</h2>
+                <p>Conoce las tres dimensiones transversales que impactarán directamente en tu formación profesional: Dimensión Didáctico-Tecnológica, Dimensión Social-Comunitaria y Dimensión Actitudinal.</p>
+            </div>
+            <button class="btn-tema btn-extra" onclick="openModal('competencias')">
+                <i class="fa-solid fa-id-card"></i> Ver Dimensiones del Perfil Docente
+            </button>
+        </div>
+
+    </main>
+
+    <div id="infoModal" class="modal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="document.getElementById('infoModal').style.display='none'">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // Datos extraídos del documento adjunto
+        const infoData = {
+            fase1: {
+                title: "Fase 1: Fundamentación Teórica y Diseño Didáctico",
+                meta: "Apropiación de conceptos clave y diseño de las secuencias didácticas para los talleres.",
+                content: "Pensamiento computacional (abstracción, descomposición, reconocimiento de patrones, algoritmos), Scratch y Micro:bit (sensores y procesadores).",
+                cronograma: [
+                    "<strong>Semana 1:</strong> Presentación de la unidad curricular, competencias y metodología de aprendizaje activo. Introducción al Pensamiento Computacional como eje articulador.",
+                    "<strong>Semana 2:</strong> Entornos de programación en bloques: Profundización didáctica en Scratch. Análisis de la bibliografía básica (Maloney et al., 2010; Resnick et al., 2009).",
+                    "<strong>Semana 3:</strong> Robótica educativa y placas programables: Inserción didáctica de Micro:bit. Estudio y manipulación de sensores, actuadores y procesadores.",
+                    "<strong>Semana 4:</strong> Metodología de proyectos en Educación Básica Integrada y vinculación con áreas STEAM. Planificación de talleres de extensión y estructuración de las prácticas."
+                ]
+            },
+            fase2: {
+                title: "Fase 2: Coordinación, Co-diseño y Pilotaje",
+                meta: "Vincularse horizontalmente con las escuelas, analizar sus contextos reales y testear los talleres.",
+                content: "Proyectos didácticos y contextualización.",
+                cronograma: [
+                    "<strong>Semana 5:</strong> Análisis de contextos escolares particulares de los centros educativos asignados dentro de la órbita de la ANEP. Coordinación inicial con los maestros y directores.",
+                    "<strong>Semana 6:</strong> Co-diseño colaborativo de las propuestas de aula entre los estudiantes. Construcción de los materiales de apoyo y guías de actividades para los escolares.",
+                    "<strong>Semana 7:</strong> Simulación en el instituto de formación docente (Micro-enseñanza). Los estudiantes ensayan sus talleres de Scratch y Micro:bit con sus pares, recibiendo retroalimentación docente.",
+                    "<strong>Semana 8:</strong> Diseño de los instrumentos de evaluación formativa (Rúbricas) que los estudiantes aplicarán en las escuelas para medir el desarrollo del pensamiento computacional."
+                ]
+            },
+            fase3: {
+                title: "Fase 3: Práctica de Extensión e Inmersión en las Escuelas",
+                meta: "Ejecución de los talleres en las escuelas asociadas, fomentando la creatividad y el pensamiento crítico en el territorio.",
+                content: "Contenidos procedimentales y actitudinales en acción.",
+                cronograma: [
+                    "<strong>Semana 9:</strong> Visita 1 a la Escuela. Taller de apertura centrado en Pensamiento Computacional 'desconectado' e introducción a la lógica algorítmica con Scratch.",
+                    "<strong>Semana 10:</strong> Visita 2 a la Escuela. Taller intermedio centrado en la resolución de problemas lógicos y proyectos de programación interactiva en Scratch.",
+                    "<strong>Semana 11:</strong> Visita 3 a la Escuela. Introducción al hardware educativo: Taller físico con placas Micro:bit, articulando la programación con sensores de luz/temperatura.",
+                    "<strong>Semana 12:</strong> Visita 4 a la Escuela. Taller de cierre del proyecto escolar: Integración de Scratch + Micro:bit (robótica educativa) para resolver un problema complejo de la comunidad."
+                ]
+            },
+            fase4: {
+                title: "Fase 4: Evaluación, Sistematización y Cierre",
+                meta: "Evaluar el impacto de la extensión, autoevaluarse y coevaluarse en base a evidencias.",
+                content: "Evaluación de actividades de aula y resiliencia profesional.",
+                cronograma: [
+                    "<strong>Semana 13:</strong> Sistematización de las evidencias recogidas en el aula (análisis de los proyectos en bloques creados por los escolares y las rúbricas aplicadas).",
+                    "<strong>Semana 14:</strong> Talleres de coevaluación y autoevaluación guiada en el instituto de formación docente, analizando la gestión del clima áulico y las relaciones empáticas.",
+                    "<strong>Semana 15:</strong> Reflexión sobre los aspectos actitudinales: gestión de la frustración frente a fallas técnicas en los talleres y adaptabilidad en contextos reales.",
+                    "<strong>Semana 16:</strong> Entrega del porfolio final del proyecto didáctico y cierre del curso."
+                ]
+            },
+            competencias: {
+                title: "Competencias del Perfil de Egreso",
+                meta: "Impacto directo en el desarrollo profesional de los futuros educadores de informática.",
+                content: "A lo largo de este cuatrimestre intensivo se trabajan las siguientes dimensiones:",
+                cronograma: [
+                    "<strong>1. Dimensión Didáctico-Tecnológica:</strong> Capacidad para analizar y fundamentar rigurosamente la inclusión de tecnología (Scratch/Micro:bit) orientada específicamente a la resolución de problemas.",
+                    "<strong>2. Dimensión Social-Comunitaria:</strong> Habilidad para diseñar y desarrollar talleres de extensión, afianzando comunidades de aprendizaje dinámicas mediante el trabajo colaborativo.",
+                    "<strong>3. Dimensión Actitudinal:</strong> Apertura para asumir diferentes roles profesionales en la planificación conjunta, demostrando perseverancia y superación de frustraciones ante imprevistos técnicos o de contexto."
+                ]
+            }
+        };
+
+        function openModal(key) {
+            const data = infoData[key];
+            let cronogramaHTML = '';
+            
+            data.cronograma.forEach(item => {
+                cronogramaHTML += `<li>${item}</li>`;
+            });
+
+            document.getElementById('modalBody').innerHTML = `
+                <h3>${data.title}</h3>
+                <p><strong>Meta:</strong> ${data.meta}</p>
+                <p><strong>Eje / Enfoque:</strong> ${data.content}</p>
+                <hr style="border-color: rgba(255,255,255,0.1); margin: 20px 0;">
+                <h4>Detalle del Trayecto:</h4>
+                <ul>${cronogramaHTML}</ul>
+            `;
+            document.getElementById('infoModal').style.display = 'flex';
+        }
+
+        function closeModal(event) {
+            if(event.target.id === 'infoModal') {
+                document.getElementById('infoModal').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
